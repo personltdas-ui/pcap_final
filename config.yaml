@@ -1,0 +1,415 @@
+# Network Intrusion Detection System (NIDS) Configuration
+# =========================================================
+
+# Data Configuration
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  model_inputs_dir: "data/model_inputs"
+  output_format: "parquet"  # parquet or hdf5
+
+# NFStream Processing Configuration
+processing:
+  batch_size: 10000
+  chunk_size: 100000
+  n_workers: 4
+  statistical_analysis: true
+  n_dissections: 20
+  accounting_mode: 3  # 0=disabled, 1=src2dst, 2=dst2src, 3=both
+  
+# Feature Engineering
+features:
+  # Basic flow features
+  basic:
+    - src_ip
+    - dst_ip
+    - src_port
+    - dst_port
+    - protocol
+    - bidirectional_duration_ms
+    - bidirectional_packets
+    - bidirectional_bytes
+    
+  # Statistical features (computed)
+  statistical:
+    - packet_size_mean
+    - packet_size_std
+    - packet_size_min
+    - packet_size_max
+    - inter_arrival_time_mean
+    - inter_arrival_time_std
+    - bytes_per_second
+    - packets_per_second
+    
+  # Advanced features
+  advanced:
+    - entropy
+    - payload_bytes_ratio
+    - syn_flag_count
+    - ack_flag_count
+    - fin_flag_count
+    - rst_flag_count
+    - psh_flag_count
+    - urg_flag_count
+
+# Attack Categories (50 types)
+attack_categories:
+  # DDoS/DoS Attacks (1-13)
+  - name: "TCP SYN Flood"
+    id: 1
+    category: "DDoS"
+    indicators: ["high_syn_count", "low_ack_ratio", "high_packet_rate"]
+    
+  - name: "UDP Flood"
+    id: 2
+    category: "DDoS"
+    indicators: ["protocol_udp", "high_packet_rate", "random_ports"]
+    
+  - name: "ICMP Flood"
+    id: 3
+    category: "DDoS"
+    indicators: ["protocol_icmp", "high_packet_rate"]
+    
+  - name: "HTTP GET Flood"
+    id: 4
+    category: "DDoS"
+    indicators: ["port_80_443", "high_request_rate", "get_method"]
+    
+  - name: "HTTP POST Flood"
+    id: 5
+    category: "DDoS"
+    indicators: ["port_80_443", "high_request_rate", "post_method"]
+    
+  - name: "Slowloris Attack"
+    id: 6
+    category: "DDoS"
+    indicators: ["long_duration", "low_byte_rate", "incomplete_requests"]
+    
+  - name: "DNS Amplification Attack"
+    id: 7
+    category: "DDoS"
+    indicators: ["port_53", "large_response_ratio", "spoofed_src"]
+    
+  - name: "NTP Amplification Attack"
+    id: 8
+    category: "DDoS"
+    indicators: ["port_123", "monlist_query", "large_response"]
+    
+  - name: "SSDP Amplification Attack"
+    id: 9
+    category: "DDoS"
+    indicators: ["port_1900", "ssdp_discovery", "large_response"]
+    
+  - name: "Smurf Attack"
+    id: 10
+    category: "DDoS"
+    indicators: ["icmp_echo", "broadcast_dst", "spoofed_src"]
+    
+  - name: "Teardrop Attack"
+    id: 11
+    category: "DDoS"
+    indicators: ["fragmented_packets", "overlapping_fragments"]
+    
+  - name: "Ping of Death"
+    id: 12
+    category: "DDoS"
+    indicators: ["icmp_echo", "oversized_packet"]
+    
+  - name: "LAND Attack"
+    id: 13
+    category: "DDoS"
+    indicators: ["same_src_dst", "syn_flag"]
+    
+  # Spoofing/MITM Attacks (14-20)
+  - name: "ARP Spoofing"
+    id: 14
+    category: "Spoofing"
+    indicators: ["arp_protocol", "gratuitous_arp", "mac_ip_mismatch"]
+    
+  - name: "ARP Poisoning"
+    id: 15
+    category: "Spoofing"
+    indicators: ["arp_reply_flood", "multiple_mac_per_ip"]
+    
+  - name: "DNS Spoofing"
+    id: 16
+    category: "Spoofing"
+    indicators: ["dns_response", "unexpected_response", "short_ttl"]
+    
+  - name: "DNS Tunneling"
+    id: 17
+    category: "Exfiltration"
+    indicators: ["dns_query", "long_subdomain", "high_entropy"]
+    
+  - name: "IP Spoofing"
+    id: 18
+    category: "Spoofing"
+    indicators: ["invalid_src_ip", "ttl_anomaly"]
+    
+  - name: "TCP Session Hijacking"
+    id: 19
+    category: "MITM"
+    indicators: ["sequence_anomaly", "ack_anomaly", "duplicate_packets"]
+    
+  - name: "Man-in-the-Middle"
+    id: 20
+    category: "MITM"
+    indicators: ["arp_anomaly", "certificate_mismatch", "downgrade_attack"]
+    
+  # Port Scanning (21-23)
+  - name: "TCP SYN Scan"
+    id: 21
+    category: "Reconnaissance"
+    indicators: ["syn_only", "multiple_ports", "no_payload"]
+    
+  - name: "TCP Connect Scan"
+    id: 22
+    category: "Reconnaissance"
+    indicators: ["full_handshake", "immediate_rst", "multiple_ports"]
+    
+  - name: "UDP Scan"
+    id: 23
+    category: "Reconnaissance"
+    indicators: ["udp_protocol", "icmp_unreachable", "multiple_ports"]
+    
+  # Brute Force Attacks (24-28)
+  - name: "SSH Brute Force"
+    id: 24
+    category: "Brute Force"
+    indicators: ["port_22", "multiple_auth_attempts", "short_sessions"]
+    
+  - name: "FTP Brute Force"
+    id: 25
+    category: "Brute Force"
+    indicators: ["port_21", "multiple_auth_attempts", "login_failures"]
+    
+  - name: "Telnet Brute Force"
+    id: 26
+    category: "Brute Force"
+    indicators: ["port_23", "multiple_auth_attempts"]
+    
+  - name: "SSH Dictionary Attack"
+    id: 27
+    category: "Brute Force"
+    indicators: ["port_22", "sequential_attempts", "common_passwords"]
+    
+  - name: "FTP Bounce Attack"
+    id: 28
+    category: "Brute Force"
+    indicators: ["port_21", "port_command", "third_party_connection"]
+    
+  # Web Attacks (29-31)
+  - name: "SQL Injection"
+    id: 29
+    category: "Web Attack"
+    indicators: ["http_traffic", "sql_keywords", "special_chars"]
+    
+  - name: "Cross-Site Scripting"
+    id: 30
+    category: "Web Attack"
+    indicators: ["http_traffic", "script_tags", "encoding_bypass"]
+    
+  - name: "Command Injection"
+    id: 31
+    category: "Web Attack"
+    indicators: ["http_traffic", "shell_commands", "pipe_chars"]
+    
+  # Malware/Botnet (32-36)
+  - name: "C2 Traffic"
+    id: 32
+    category: "Malware"
+    indicators: ["periodic_beaconing", "encrypted_payload", "unusual_ports"]
+    
+  - name: "Botnet Traffic"
+    id: 33
+    category: "Malware"
+    indicators: ["coordinated_activity", "common_c2_patterns"]
+    
+  - name: "IRC Botnet"
+    id: 34
+    category: "Malware"
+    indicators: ["port_6667", "irc_commands", "channel_join"]
+    
+  - name: "HTTP Botnet"
+    id: 35
+    category: "Malware"
+    indicators: ["http_beaconing", "encoded_commands", "regular_intervals"]
+    
+  - name: "Beaconing Attack"
+    id: 36
+    category: "Malware"
+    indicators: ["regular_intervals", "small_payload", "outbound_only"]
+    
+  # Data Exfiltration (37-38)
+  - name: "DNS Exfiltration"
+    id: 37
+    category: "Exfiltration"
+    indicators: ["dns_queries", "encoded_data", "high_query_rate"]
+    
+  - name: "HTTP Exfiltration"
+    id: 38
+    category: "Exfiltration"
+    indicators: ["http_post", "large_payload", "external_dst"]
+    
+  # TLS/SSL Attacks (39-40)
+  - name: "Suspicious TLS"
+    id: 39
+    category: "Encryption Attack"
+    indicators: ["ja3_fingerprint", "unusual_cipher", "self_signed"]
+    
+  - name: "SSL Renegotiation"
+    id: 40
+    category: "Encryption Attack"
+    indicators: ["multiple_handshakes", "renegotiation_request"]
+    
+  # Network Protocol Attacks (41-43)
+  - name: "TCP Reset Attack"
+    id: 41
+    category: "Protocol Attack"
+    indicators: ["rst_flood", "spoofed_src", "active_sessions"]
+    
+  - name: "DHCP Starvation"
+    id: 42
+    category: "Protocol Attack"
+    indicators: ["dhcp_discover_flood", "random_mac", "lease_exhaustion"]
+    
+  - name: "DHCP Spoofing"
+    id: 43
+    category: "Protocol Attack"
+    indicators: ["dhcp_offer", "rogue_server", "malicious_gateway"]
+    
+  # WiFi Attacks (44-47)
+  - name: "Evil Twin"
+    id: 44
+    category: "Wireless"
+    indicators: ["duplicate_ssid", "stronger_signal", "different_bssid"]
+    
+  - name: "Deauthentication Attack"
+    id: 45
+    category: "Wireless"
+    indicators: ["deauth_frames", "broadcast_deauth", "high_rate"]
+    
+  - name: "Probe Request Flood"
+    id: 46
+    category: "Wireless"
+    indicators: ["probe_requests", "random_ssid", "high_rate"]
+    
+  - name: "WPA Handshake Capture"
+    id: 47
+    category: "Wireless"
+    indicators: ["eapol_frames", "four_way_handshake", "deauth_precursor"]
+    
+  # SMB Attacks (48-50)
+  - name: "SMB Enumeration"
+    id: 48
+    category: "Reconnaissance"
+    indicators: ["port_445", "smb_queries", "share_enumeration"]
+    
+  - name: "SMB Brute Force"
+    id: 49
+    category: "Brute Force"
+    indicators: ["port_445", "auth_failures", "multiple_attempts"]
+    
+  - name: "Lateral Movement SMB"
+    id: 50
+    category: "Lateral Movement"
+    indicators: ["smb_session", "psexec_pattern", "admin_share"]
+
+# Model Configuration
+models:
+  # Clustering models
+  clustering:
+    kmeans:
+      n_clusters_range: [5, 30]
+      max_iter: 300
+      n_init: 10
+      
+    dbscan:
+      eps_range: [0.1, 2.0]
+      min_samples: 5
+      metric: "euclidean"
+      
+    gmm:
+      n_components_range: [5, 30]
+      covariance_type: "full"
+      max_iter: 200
+      
+    isolation_forest:
+      n_estimators: 200
+      contamination: 0.1
+      max_samples: "auto"
+      
+  # Deep Learning models
+  deep_learning:
+    autoencoder:
+      encoding_dims: [128, 64, 32, 16]
+      activation: "relu"
+      dropout: 0.2
+      epochs: 100
+      batch_size: 256
+      
+    lstm:
+      units: [128, 64]
+      dropout: 0.3
+      recurrent_dropout: 0.2
+      epochs: 50
+      batch_size: 128
+      sequence_length: 10
+      
+    cnn:
+      filters: [64, 128, 256]
+      kernel_size: 3
+      pool_size: 2
+      dense_units: [128, 64]
+      epochs: 50
+      batch_size: 128
+      
+  # Ensemble configuration
+  ensemble:
+    method: "voting"  # voting, average, stacking
+    weights: null  # Auto-determined if null
+
+# Training Configuration
+training:
+  test_size: 0.2
+  validation_size: 0.1
+  random_state: 42
+  early_stopping:
+    patience: 10
+    min_delta: 0.001
+  learning_rate:
+    initial: 0.001
+    scheduler: "reduce_on_plateau"
+    factor: 0.5
+    patience: 5
+
+# Visualization Configuration
+visualization:
+  theme: "plotly_dark"
+  color_palette: "viridis"
+  export_format: "html"
+  include_3d: true
+  dimensionality_reduction:
+    pca_components: 3
+    tsne_perplexity: 30
+    umap_n_neighbors: 15
+    umap_min_dist: 0.1
+
+# Dashboard Configuration
+dashboards:
+  auto_refresh: false
+  default_page_size: 100
+  export_enabled: true
+  
+# Logging Configuration
+logging:
+  level: "INFO"
+  file: "logs/nids.log"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# Performance Configuration
+performance:
+  use_gpu: true
+  memory_limit_gb: 16
+  parallel_processing: true
+  cache_processed_data: true

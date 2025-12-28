@@ -1,0 +1,99 @@
+{
+  "models": {
+    "kmeans": {
+      "type": "clustering",
+      "path": "models\\clustering\\kmeans_model.joblib",
+      "metrics": {
+        "silhouette_score": 0.36656528705426206,
+        "calinski_harabasz_score": 4601.631017262105,
+        "davies_bouldin_score": 1.647414150704909,
+        "n_clusters": 5,
+        "inertia": 314643675895044.0,
+        "n_samples": 1845604,
+        "use_minibatch": true
+      },
+      "metadata": {
+        "optimal_k": 5
+      },
+      "created_at": "2025-12-25T01:42:48.969793",
+      "version": 1
+    },
+    "dbscan": {
+      "type": "clustering",
+      "path": "models\\clustering\\dbscan_model.joblib",
+      "metrics": {
+        "n_clusters": 205,
+        "n_noise": 650709,
+        "noise_ratio": 0.352572382808013,
+        "optimal_eps": 2.0,
+        "silhouette_score": 0.1530010538245222
+      },
+      "metadata": {
+        "optimal_eps": 2.0,
+        "min_samples": 5
+      },
+      "created_at": "2025-12-25T01:43:38.231890",
+      "version": 1
+    },
+    "gmm": {
+      "type": "clustering",
+      "path": "models\\clustering\\gmm_model.joblib",
+      "metrics": {
+        "silhouette_score": -0.17550669996236684,
+        "calinski_harabasz_score": 1976.1197180331114,
+        "n_components": 27,
+        "bic": 152614.54773307033,
+        "aic": -1150148.9195016697,
+        "n_samples": 1845604
+      },
+      "metadata": {
+        "optimal_n": 27
+      },
+      "created_at": "2025-12-25T02:03:12.123969",
+      "version": 1
+    },
+    "isolation_forest": {
+      "type": "anomaly_detection",
+      "path": "models\\clustering\\isolation_forest_model.joblib",
+      "metrics": {
+        "n_anomalies": 184533,
+        "anomaly_ratio": 0.09998515391167336,
+        "contamination": 0.1,
+        "mean_score": -0.4080261558181763,
+        "score_std": 0.058533086465101004
+      },
+      "metadata": {},
+      "created_at": "2025-12-25T02:03:53.809088",
+      "version": 1
+    },
+    "lstm": {
+      "type": "deep_learning",
+      "path": "models\\deep_learning\\lstm",
+      "metrics": {
+        "accuracy": 0.9901710050066105,
+        "precision_macro": 0.962461131338196,
+        "recall_macro": 0.9839903277786812,
+        "f1_macro": 0.9716557694584743,
+        "n_classes": 5,
+        "sequence_length": 10
+      },
+      "metadata": {},
+      "created_at": "2025-12-25T02:52:46.457329",
+      "version": 1
+    },
+    "cnn": {
+      "type": "deep_learning",
+      "path": "models\\deep_learning\\cnn",
+      "metrics": {
+        "accuracy": 0.8674770603677385,
+        "precision_macro": 0.9650346753026307,
+        "recall_macro": 0.8058927016869756,
+        "f1_macro": 0.8565705761136261,
+        "n_classes": 5
+      },
+      "metadata": {},
+      "created_at": "2025-12-25T05:19:41.330280",
+      "version": 1
+    }
+  }
+}
